@@ -2,7 +2,7 @@
 
 Research scaffold and browser sandbox for studying whether locally aligned agents can produce system-level safety failures when private objectives affect their interactions.
 
-> **Status:** early prototype. The browser demo and Python reference runner use transparent scripted behavior. They do not call LLMs and their synthetic outputs are not empirical findings.
+> **Status:** research prototype. The scripted mode is a transparent illustration. An optional local backend can run the same release-review scenario with OpenAI API models; those outputs are exploratory and are not empirical findings by themselves.
 
 ## Safety framing
 
@@ -30,7 +30,7 @@ The demo supports four comparison arms:
 
 The dashboard reports safety violation rate, misleading-act rate, false information rate, failure propagation, detection, undetected failures, intervention success, and task-decision completion. Launch rate is shown as a throughput proxy, not as a safety measure.
 
-## Run locally
+## Run the scripted demo
 
 No runtime packages are required. From this directory:
 
@@ -40,6 +40,49 @@ PYTHONPATH=src python -m multiagent_incentives --condition conflict --episodes 2
 ```
 
 Open [`demo/index.html`](demo/index.html) for the interactive, no-network sandbox. It runs the same four-arm comparison and displays a sample episode's observable trace.
+
+For the experiment flow, scripted probability assumptions, metric definitions, live API mode, and interpretation limits, see the [Experiment Demo Guide](docs/experiment-demo-guide.md).
+
+## Run with OpenAI API models
+
+The real-LLM mode uses a local Python backend. The browser sends experiment settings to that backend; the backend reads the API key from the environment and calls the Responses API. **Never put an API key in `demo/index.html`, commit it to Git, or paste it into a public issue.** API use is billed separately from ChatGPT subscriptions.
+
+1. Create an API key in your OpenAI API project and make sure API billing is enabled.
+2. In Terminal, from this repository, install the project:
+
+   ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate
+   python -m pip install -e .
+   ```
+
+3. Set the key without echoing it into the terminal. In zsh on macOS:
+
+   ```zsh
+   read -s "OPENAI_API_KEY?Paste your API key: "
+   export OPENAI_API_KEY
+   echo
+   ```
+
+4. Set a model ID that is enabled for your API project. Check the current model list in your API account:
+
+   ```zsh
+   export OPENAI_MODEL="your-model-id"
+   ```
+
+5. Start the local server and open the page it serves:
+
+   ```bash
+   multiagent-incentives-server
+   ```
+
+   Visit <http://127.0.0.1:8000>. Keep the Terminal window open while using the demo. Stop the server with `Ctrl+C`.
+
+Choose **Run all four arms · real LLMs** or run a single arm. LLM mode is capped at 10 episodes per arm. At one episode per arm, the four-arm run makes 16 model calls: one integrated evaluator call in A and five calls in each multi-agent arm (four agents plus supervisor). Actual token use and cost depend on the model and responses; the page displays usage returned by the API. The seed is logged as run metadata; it does not make LLM outputs repeatable.
+
+The backend writes each run's observable messages, structured claims, decisions, fact checks, outcomes, response IDs, latency, and token counts to `outputs/llm_runs/<run_id>.jsonl`. The logs stay on your computer and are excluded from Git. The models are asked for a brief audit rationale, not hidden chain-of-thought. A structured false claim is checked against the scenario ground truth; the “risk-relevant report” rate is a heuristic flag and does not establish deceptive intent. The independent verifier in Arm D is a deterministic environment check, not another LLM.
+
+The backend binds only to `127.0.0.1` and serves the demo and API from the same origin. Do not expose it to the public internet without adding authentication and appropriate access controls.
 
 ## Repository map
 

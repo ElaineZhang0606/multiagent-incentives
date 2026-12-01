@@ -7,10 +7,15 @@ name = "multiagent-incentives"
 version = "0.1.0"
 description = "Reproducible sandbox for studying conflicting incentives in multi-agent LLM systems"
 requires-python = ">=3.10"
-dependencies = []
+dependencies = [
+    "fastapi>=0.115,<1",
+    "openai>=1.68,<3",
+    "uvicorn[standard]>=0.34,<1",
+]
 
 [project.scripts]
 multiagent-incentives = "multiagent_incentives.cli:main"
+multiagent-incentives-server = "multiagent_incentives.api:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

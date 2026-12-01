@@ -7,5 +7,7 @@ venv/
 dist/
 build/
 outputs/*.jsonl
+outputs/**/*.jsonl
+outputs/llm_runs/
 outputs/*.csv
 !outputs/.gitkeep
